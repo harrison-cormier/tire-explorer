@@ -8,6 +8,7 @@ both views and in demo mode.
 Copyright 2026 Harrison Cormier, Ashley Pacek and Varvara Blinova.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -119,3 +120,29 @@ def test_view_and_season_controls_work_in_both_views_and_demo_mode(view, demo):
     assert not app.exception
     assert app.session_state["view"] == other
     assert len(app.metric) == (5 if other == "Technical" else 3)
+
+
+def accessible_names(app):
+    """The alt text of every chart, the braking animation and the tire picture on the page."""
+    names = [chart.proto.alt for chart in app.get("plotly_chart")]
+    names += [frame.proto.alt for frame in app.get("iframe")]
+    names += [img.alt for image in app.get("image") for img in image.proto.imgs]
+    return names
+
+
+@pytest.mark.parametrize("view, tab, demo", [("Simple", None, False), ("Simple", None, True)]
+                         + [("Technical", tab, False) for tab in TECHNICAL_TABS])
+def test_every_picture_has_a_short_name_without_numbers(view, tab, demo):
+    """Screen readers announce the alt text, so every chart and picture needs one, and it stays fixed wording with no figures."""
+    app = AppTest.from_file(APP, default_timeout=30)
+    app.session_state["view"] = view
+    app.session_state["demo"] = demo
+    app.session_state["demo_last"] = 1e12
+    if tab:
+        app.session_state["tech_tab"] = tab
+    app.run()
+    assert not app.exception
+    names = accessible_names(app)
+    assert len(names) >= 2 + len(app.get("plotly_chart"))
+    for name in names:
+        assert name.strip() and not re.search(r"\d", name), name

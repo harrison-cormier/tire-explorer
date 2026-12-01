@@ -1,6 +1,6 @@
 [theme]
 base = "light"
-primaryColor = "#2a78d6"
+primaryColor = "#1d4f8f"
 paddingTop = "2.2rem"
 paddingBottom = "2rem"
 metricValueFontSize = "2rem"
