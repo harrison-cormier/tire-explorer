@@ -71,22 +71,6 @@ PANEL = "#ffffff"
 BANNER = "#eef4fd"
 GOOD_TEXT, NEUTRAL_TEXT, BAD_TEXT = "#0d6b49", "#1d4f8f", "#9c2424"
 
-DARK = dict(
-    PAGE="#0f1115", INK="#f2f2f0", INK_2="#b3b2ad", GRID="#30343c", SURFACE="#181b21",
-    LONGER="#b5b4ae", TIRE="#4b4d52", TREAD="#9a9993", PANEL="#181b21", BANNER="#14233a",
-    GOOD_TEXT="#7fe0b5", NEUTRAL_TEXT="#9cc4f5", BAD_TEXT="#ff9a9a",
-)
-
-
-def use_dark_theme():
-    """
-    Switch the page to the dark palette. Demo mode calls this so the display reads well in a dim
-    room. Every component reads its colours from the module-level names above when it is drawn,
-    and Streamlit re-runs the script from the top on each interaction, so replacing those names
-    here changes one run only and the light palette is back as soon as demo mode is turned off.
-    """
-    globals().update(DARK)
-
 # ----------------------------------------------------------------------------
 # Visual components
 # ----------------------------------------------------------------------------
@@ -621,30 +605,11 @@ if st.session_state.demo and st.session_state.demo_pending:
     apply_scenario(SCENARIOS[st.session_state.demo_index])
     st.session_state.demo_pending = False
 
-if st.session_state.demo:
-    use_dark_theme()
-
 st.markdown("""
 <style>
 .block-container {max-width: 1500px;}
 h1 {margin-bottom: 0 !important;}
 [data-testid="stImage"] img {max-height: 430px; object-fit: contain;}
-</style>
-""", unsafe_allow_html=True)
-if st.session_state.demo:
-    st.markdown(f"""
-<style>
-.stApp, [data-testid="stHeader"] {{background: {PAGE};}}
-[data-testid="stMain"], [data-testid="stMain"] [data-testid="stMarkdownContainer"] :is(p, li, td, th, strong, h1, h2, h3, h4),
-[data-testid="stMain"] [data-testid="stMetricLabel"], [data-testid="stMain"] [data-testid="stMetricValue"] {{color: {INK};}}
-[data-testid="stMain"] [data-testid="stCaptionContainer"] :is(p, li) {{color: {INK_2};}}
-[data-testid="stMain"] a {{color: #7db3f2;}}
-[data-testid="stMain"] :is(table, th, td) {{border-color: {GRID} !important;}}
-[data-testid="stMain"] hr {{border-color: {GRID};}}
-[data-testid="stMain"] [data-testid="stCaptionContainer"] {{opacity: 1;}}
-[data-testid="stMetricDelta"] * {{color: inherit !important;}}
-[data-testid="stMain"] [data-testid="stMetric"] {{background: {SURFACE}; border-color: {GRID};}}
-[data-testid="stHeader"] :is(button, svg), [data-testid="stExpandSidebarButton"] :is(button, svg, span) {{color: {INK} !important; fill: {INK};}}
 </style>
 """, unsafe_allow_html=True)
 
