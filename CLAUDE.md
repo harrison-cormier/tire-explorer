@@ -76,6 +76,8 @@ Demo mode is meant to run full screen on a 13-inch laptop with the sidebar colla
 
 Demo mode uses the same light theme as the rest of the app (the owner's choice, 2026-12-01; it was dark from 2026-11-25 until then). Components take their colours from the palette names at the top of `app.py` (`PAGE`, `SURFACE`, `PANEL`, `GRID`, `INK`, `INK_2`, `TIRE`, `TREAD`, `BANNER` and the verdict text colours) rather than hard-coded values, so the look can be changed in one place.
 
+Demo mode also scales to the screen it is shown on, so it fills a TV of any common size. `SCREEN_SCALING` in `app.py` steps the page zoom by screen width so the layout designed for about 1440 x 800 fills 720p, 1080p, 1440p and 4K screens. Charts are static pictures in demo mode, because Plotly's hover labels do not line up with the pointer on a zoomed page. Outside demo mode the page is not scaled; on a large screen use the browser's own zoom. Check at 1280 x 720, 1920 x 1080, 2560 x 1440 and 3840 x 2160 after changing the demo layout: the first screen should end just inside the bottom edge at each.
+
 ## Known gaps
 
 - Vehicle classes in `VEHICLES` are generic placeholders. Replace with the real fleet list and factory sizes when available.

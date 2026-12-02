@@ -28,6 +28,13 @@ DEMO_SECONDS = 14
 REPO_URL = "https://github.com/harrison-cormier/tire-explorer"
 AUTHORS = "Harrison Cormier, Ashley Pacek and Varvara Blinova"
 COPYRIGHT = f"© 2026 {AUTHORS}"
+SCREEN_SCALING = """
+@media (max-width: 1399px) {html {zoom: 0.86;}}
+@media (min-width: 1800px) {html {zoom: 1.28;}}
+@media (min-width: 2400px) {html {zoom: 1.7;}}
+@media (min-width: 3000px) {html {zoom: 2.1;}}
+@media (min-width: 3600px) {html {zoom: 2.56;}}
+"""
 FUEL_DOT_STEP = 0.03
 
 COMPOUND_COLOR = {
@@ -347,7 +354,12 @@ def style(fig, height=340, title=None):
 
 
 def show(fig, alt):
-    st.plotly_chart(fig, width="stretch", theme=None, config=dict(displayModeBar=False), alt=alt)
+    """
+    Draw a chart. In demo mode charts are static pictures, because demo mode scales the whole
+    page to fit the screen and Plotly's hover labels do not line up with the pointer on a scaled page.
+    """
+    config = dict(displayModeBar=False, staticPlot=bool(st.session_state.get("demo")))
+    st.plotly_chart(fig, width="stretch", theme=None, config=config, alt=alt)
 
 
 def sweep_chart(xs, ys, current_x, current_y, x_title, y_range, title, tick_suffix=""):
@@ -691,7 +703,7 @@ ref_label = f"{ref_name}: {oem_w}/{oem_a}R{oem_r} {ss.ref_compound.split(' ')[0]
 
 if ss.demo:
     st.markdown("<style>.block-container {padding-top: 2rem;} "
-                '[data-testid="stImage"] img {max-height: 390px;}</style>', unsafe_allow_html=True)
+                '[data-testid="stImage"] img {max-height: 390px;} ' + SCREEN_SCALING + "</style>", unsafe_allow_html=True)
     demo_banner(ss.demo_index, [ss.season, ss.surface, f"{ss.temp} °C", f"Braking from {ss.speed} km/h",
                                 f"{size_name} {ss.compound.split(' ')[0].lower()} tire", f"{ss.tread:.0f} mm tread"])
     demo_ticker()
