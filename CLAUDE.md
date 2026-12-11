@@ -40,7 +40,7 @@ Streamlit display that sits beside the poster for the Fleet Tire Optimization St
 - A helper stopped by a usage limit is resumed, not restarted. The commit or pull request says what was delegated, how it was checked and anything that had to be redone.
 - Changes to the model's numbers, the friction tables, the hydroplaning formula, `SOURCES.md` and anything about authorship stay with the main session.
 - A review during the work, such as a second opinion on a change to the model, runs on Opus, read-only.
-- Fable, the strongest and dearest model, is used for two things only (the owner's instruction, 2026-11-19): the final review of a change before it is merged, and a hard area the main session calls it in for, such as whether a calibration anchor still matches its source. It works read-only and reports back. If Fable is not available, the final review runs on Opus and the commit or pull request says so.
+- Fable, the strongest and dearest model, is used for two things only (the owner's instructions, 2026-11-19, 2026-11-24, 2026-12-07; aligned with the other project repositories 2026-12-11): a review the owner explicitly asks to run on Fable, and a uniquely complex question the main session calls it in for, saying which question and why, such as whether a calibration anchor still matches its source. There is no standing final review on Fable before a merge; a review the owner asks for without naming Fable runs on Opus, read-only. Fable works read-only and reports back. If the owner asks for a Fable review and Fable is not available, say so and ask; do not substitute Opus silently.
 - A reviewer reproduces every finding, by running the tests or a small script, before reporting it.
 
 ## Stay in this repository (owner's rule, 2026-11-21)
