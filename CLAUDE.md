@@ -85,3 +85,27 @@ Demo mode also scales to the screen it is shown on, so it fills a TV of any comm
 - No studded tires, load transfer, ABS tuning or brand differences.
 - Standing water and slush are the least calibrated region. When the braking speed is close to the hydroplaning onset, distance becomes very sensitive to tread, width and pressure (for example 6 psi low adding about 55% in slush at 80 km/h). The direction is right; the size has no published anchor yet.
 - The quick-fitment buttons pick the nearest 5-point aspect ratio, which is not always a size that is sold.
+
+## The shared local model server on the owner's Mac (owner's rule)
+
+The Mac has one shared model server, set up and owned by the owner's Local
+Server session (`~/LocalServer`, the `localllmserver` tool). This
+repository is a tenant: it uses the server, never sets it up.
+
+- **Use it only through `~/.local-llm/local-llm`:** `models`, `use <name>
+  tire-explorer`, `status`, `check`, `release tire-explorer`.
+  Approved models for this repository: none yet (ask the owner if you need one).
+- **Batch runs go in the shared queue:** `~/.local-llm/queue llm <name>
+  tire-explorer -- <command>` (one job per model; they run in order, each holding
+  and releasing the server). Watch with `queue status`, `queue log <id>`.
+- **Never** download model weights; create `~/.local-llm-venv` or a `.venv` in
+  Local Server; install `mlx-lm` or `llama.cpp`; start `mlx_lm.server`,
+  `llama-server` or any server on port 8080; run `local-llm start`, `stop`,
+  `restart` or `install`; or edit `~/.local-llm/` or anything in Local Server.
+  Do not write run lists or to-dos that tell the owner to do these for this
+  repository either: setup is the Local Server session's job.
+- **Need another model or setting?** Write it down as an open item addressed to
+  the Local Server session, tell the owner, and stop.
+- On the Mac, `.claude/settings.local.json` (not tracked) denies these
+  commands, and `CLAUDE.local.md` repeats the rules. The full rules are in
+  `~/LocalServer/CLAUDE.local.md`.
