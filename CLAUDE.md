@@ -83,7 +83,7 @@ Demo mode also scales to the screen it is shown on, so it fills a TV of any comm
 - Vehicle classes in `VEHICLES` are generic placeholders. Replace with the real fleet list and factory sizes when available.
 - Price, wear, fuel, wheel weight, ride and damage indices are simple scaling rules. Replace with fleet purchase and service records where the project has them.
 - No studded tires, load transfer, ABS tuning or brand differences.
-- Standing water and slush are the least calibrated region. When the braking speed is close to the hydroplaning onset, distance becomes very sensitive to tread, width and pressure (for example 6 psi low adding about 55% in slush at 80 km/h). The direction is right; the size has no published anchor yet.
+- Standing water and slush are the least calibrated region. When the braking speed is close to the hydroplaning onset, distance becomes very sensitive to tread, width and pressure (for example 6 psi low adding about 29% in slush at 80 km/h). The direction is right; the size has no published anchor yet.
 - The quick-fitment buttons pick the nearest 5-point aspect ratio, which is not always a size that is sold.
 
 ## The shared local model server on the owner's Mac (owner's rule)

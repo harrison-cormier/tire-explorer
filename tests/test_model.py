@@ -79,15 +79,103 @@ def test_narrower_is_better_in_slush_and_wider_is_better_on_dry():
     assert run("Summer", "dry", 25, width=245, aspect=aspect(245))["distance"] < run("Summer", "dry", 25, width=205, aspect=aspect(205))["distance"]
 
 
-def test_snow_grip_loses_about_two_percent_per_mm_down_to_4_mm_then_faster():
-    new, half, worn = (run("Winter", "snow", -10, tread=t)["distance"] for t in (8.0, 4.0, 2.0))
-    assert 1.06 < half / new < 1.11
-    assert (worn / half - 1) / 2 > (half / new - 1) / 4
+def tread_ratio(tread, new=8.0, **kwargs):
+    return run(tread=tread, **kwargs)["distance"] / run(tread=new, **kwargs)["distance"]
 
 
-def test_wet_braking_at_2_mm_is_15_to_30_percent_longer():
-    ratio = run(surface="wet", temp=10, tread=2.0)["distance"] / run(surface="wet", temp=10)["distance"]
-    assert 1.15 < ratio < 1.30
+GOLF = dict(vehicle="Compact car (205/55R16)", pressure=33)
+
+
+def test_snow_braking_with_worn_tread_matches_the_adac_worn_tire_test():
+    """ADAC, braking from 30 km/h on snow: performance down 12.4% at 4 mm; distance 20.5% longer at 2 mm."""
+    snow = dict(compound="Winter", surface="snow", temp=-10, speed=30)
+    assert 1.11 < tread_ratio(4.0, **snow) < 1.15
+    assert 1.19 < tread_ratio(2.0, **snow) < 1.26
+
+
+def test_wet_braking_with_worn_tread_matches_the_adac_worn_tire_test():
+    """ADAC, winter tires in 185/65 R15, about 80 km/h: 31.9 m new, 31.4 m at 4 mm, 37.3 m at 2 mm (+17%)."""
+    wet = dict(compound="Winter", surface="wet", temp=10, speed=80, width=185, aspect=65, rim=15, **GOLF)
+    assert 0.98 < tread_ratio(4.0, **wet) < 1.04
+    assert 1.14 < tread_ratio(2.0, **wet) < 1.22
+
+
+def test_wet_braking_with_worn_tread_at_highway_speed_matches_tire_rack():
+    """
+    Tire Rack, new (10/32 in) against 4/32 and 2/32 in. From 70 mph, 205/55R16 on a sedan: 195.2, 290.0 and
+    378.8 ft; P255/65R17 on a pickup: 255.9, 377.8 and 499.5 ft. From 60 mph the 2/32 in tires needed 95%
+    more on a sedan and 33% more on a light truck, so the model is held between the two.
+    """
+    car = dict(surface="wet", temp=21, width=205, aspect=55, rim=16, new=7.9, **GOLF)
+    truck = dict(surface="wet", temp=21, width=255, rim=17, new=7.9, vehicle="Half-ton pickup (275/65R18)")
+    for setup in (car, truck):
+        assert tread_ratio(3.2, speed=112.7, **setup) == pytest.approx(1.48, abs=0.07)
+        assert tread_ratio(1.6, speed=112.7, **setup) == pytest.approx(1.95, abs=0.10)
+        assert 1.33 < tread_ratio(1.6, speed=96.6, **setup) < 1.95
+
+
+def test_cold_wet_road_gaps_match_the_published_tests():
+    """
+    What Car?, 50 mph at 4 °C: winter 4.0 m shorter than summer. Tyre Reviews, 80 km/h: all-season almost
+    6.5 m shorter than summer at 2 °C, comparable at 12 °C, and summer nearly 3 m shorter at 17 °C.
+    """
+    def gap(longer, shorter, temp, speed=80):
+        return run(longer, "wet", temp, speed)["distance"] - run(shorter, "wet", temp, speed)["distance"]
+    assert gap("Summer", "Winter", 4, 80.5) == pytest.approx(4.0, abs=0.5)
+    assert gap("Summer", "All-season", 2) == pytest.approx(6.5, abs=0.5)
+    assert gap("Summer", "All-season", 12) == pytest.approx(0, abs=0.7)
+    assert gap("All-season", "Summer", 17) == pytest.approx(3.0, abs=0.7)
+
+
+def test_ice_braking_ratios_sit_with_the_published_tests():
+    """
+    Tire Rack, 12 mph: all-season 53.6 ft, studless winter 35.1 ft (1.53 times). Tire Rack, 10 mph: summer 47 ft,
+    all-season 39 ft 10 in, winter 21 ft 2 in (1.88 times; summer 1.18 times all-season). What Car?, 12 mph:
+    summer 19.0 m, winter 12.5 m (1.52 times). Tests differ, so the model is held inside their range.
+    """
+    summer, all_season, winter = (run(c, "ice", -5, 19.3)["distance"] for c in ("Summer", "All-season", "Winter"))
+    assert 1.53 < all_season / winter < 1.88
+    assert summer / all_season == pytest.approx(1.18, abs=0.05)
+    assert 1.52 < summer / winter < 2.22
+
+
+def test_hydroplaning_onset_matches_the_adac_speeds_in_7_mm_of_water():
+    """
+    ADAC width test: 225 mm tires let go at about 70 km/h, 195 mm tires well above 80 km/h. Tyre Reviews found
+    73 to 79 km/h for 225/45 R17. ADAC worn-tire test: reserves down 12% at 4 mm and 22% at 2 mm.
+    """
+    def onset(width, aspect, rim, tread=8.0):
+        return run("Winter", "flood", 10, width=width, aspect=aspect, rim=rim, tread=tread, **GOLF)["v_hp"]
+    assert tm.WATER_DEPTH_MM["flood"] == 7.0
+    assert 68 < onset(225, 40, 18) < 76
+    assert 82 < onset(195, 65, 15) < 90
+    assert onset(185, 65, 15, 4.0) / onset(185, 65, 15) == pytest.approx(0.88, abs=0.02)
+    assert onset(185, 65, 15, 2.0) / onset(185, 65, 15) == pytest.approx(0.78, abs=0.03)
+
+
+def test_wider_tire_stops_no_later_on_a_wet_road_at_80():
+    """ADAC, summer width comparison: wider tires are ahead on wet roads. No distance is published."""
+    narrow = run("Summer", "wet", 20, width=195, aspect=65, rim=15, **GOLF)["distance"]
+    wide = run("Summer", "wet", 20, width=225, aspect=40, rim=18, **GOLF)["distance"]
+    assert wide < narrow - 0.3
+
+
+def test_factory_sizes_share_one_hydroplaning_onset_at_equal_pressure():
+    """Modelling assumption: each factory size suits its vehicle's weight, so width counts against that size."""
+    onsets = []
+    for vehicle, spec in tm.VEHICLES.items():
+        width, aspect, rim = spec["oem"]
+        onsets.append(run(surface="flood", width=width, aspect=aspect, rim=rim, vehicle=vehicle)["v_hp"])
+    assert max(onsets) - min(onsets) < 0.1
+
+
+def test_width_lowers_onset_in_slush_as_much_as_in_standing_water():
+    """Modelling assumption: slush takes the width effect of the ADAC standing water test."""
+    def loss(surface):
+        wide = run("Winter", surface, 0, width=255, aspect=tm.exact_aspect(255, 17, 724.3))
+        return wide["v_hp"] / run("Winter", surface, 0)["v_hp"]
+    assert loss("slush") == pytest.approx(loss("flood"))
+    assert loss("slush") < 0.90
 
 
 def test_ice_grip_improves_as_it_gets_colder():
