@@ -649,7 +649,8 @@ with st.sidebar:
     st.slider("Speed when brakes are applied (km/h)", 30, 110, key="speed", step=10)
 
     st.header("Tire setup")
-    st.selectbox("Vehicle class and factory size", list(VEHICLES), key="vehicle", on_change=reset_size)
+    st.selectbox("Vehicle class and factory size", list(VEHICLES), key="vehicle", on_change=reset_size,
+                 help="Generic example classes, not a real fleet. Masses and fuel use are assumed.")
     st.radio("Tire type", COMPOUNDS, key="compound")
 
     st.caption("Quick fitments")
@@ -760,7 +761,7 @@ if not technical:
         table = "| Compared with the factory tire | Rating | |\n|---|---|---|\n"
         table += "\n".join(f"| {name} | {dots(*r)[0]} | {dots(*r)[1]} |" for name, *r in ratings)
         st.markdown(table)
-        st.caption("Three dots means the same as the factory tire: the factory size with new tread at the recommended pressure. Switch to the Technical view for the numbers behind each rating.")
+        st.caption("Three dots means the same as the factory tire: the factory size with new tread at the recommended pressure. Ride, pothole and fuel ratings are simple scaling rules. Switch to the Technical view for the numbers behind each rating.")
     footer()
     st.stop()
 
@@ -930,7 +931,8 @@ if tabs[5].open:
         table = "| Pillar | Indicator | Selected setup |\n|---|---|---|\n" + "\n".join(f"| {a} | {b} | {c} |" for a, b, c in pillars)
         st.markdown(table)
         st.caption(f"Screening estimates. Fuel baseline {veh['fuel']} L/100 km, 2.3 kg CO2 per litre of gasoline. "
-                   "Price and wear indices are simple scaling rules and should be replaced with fleet purchase and service records.")
+                   f"Fuel and CO2 assume {km:,} km a year and that rolling resistance is a quarter of fuel burned. "
+                   "Price, wear and weight figures are simple scaling rules and should be replaced with fleet purchase and service records.")
 
 if tabs[6].open:
     with tabs[6]:
@@ -994,17 +996,25 @@ tread, and the size of the width effect on stopping in standing water has no pub
 
 **Pressure and temperature.** Gauge pressure follows the gas law: roughly 1 psi lost per 5 to 6 °C of cooling.
 
-**Judgement values, with no published support.** The rise in ice friction as ice gets colder, slush friction, the
-size of the hydroplaning effect on braking distance, and the exponents for width, sidewall and diameter set the
-direction of an effect and a plausible size only. Steering response, ride harshness, damage risk, price, wear, wheel
-weight and fuel use are simple scaling rules on sidewall height, width, diameter and pressure; fuel use assumes
-rolling resistance accounts for a quarter of fuel burned. The full list is in
-[SOURCES.md]({REPO_URL}/blob/main/SOURCES.md).
+**Judgement values, with no published support.** The shape of the friction tables between test points, all
+values for all-weather tires, all-season tires on packed snow, the rise in ice friction as ice gets colder, slush
+friction, the size of the hydroplaning effect on braking distance, and the exponents for width, sidewall and diameter
+set the direction of an effect and a plausible size only. So do the effect of tread on dry roads and ice, the
+footprint, cornering, hill start and off-pressure rules. The wheel slip curve values were not checked against the book,
+and on ice they set the "grip lost" figure. The 7 °C line is common guidance and the status bands are screening
+thresholds. Steering response, ride harshness, damage risk, price, wear, wheel weight and fuel use are simple scaling
+rules on tire size, pressure or tire type; fuel use assumes rolling resistance accounts for a quarter of fuel burned.
+This is a summary: the full list, with the values, is in [SOURCES.md]({REPO_URL}/blob/main/SOURCES.md).
 
 **Temperature ranges.** Packed snow is limited to 2 °C and colder, ice to 0 °C and colder, slush to between
 −10 and 3 °C, and a wet road to −15 °C and warmer. Slush grip is held constant with temperature.
 
-**Limits.** No vehicle dynamics, ABS tuning, load transfer, studs, road crown or brand differences. Vehicle
+**How the sources were read.** The tire test pages were last read on 2026-12-24 through a page-reading tool, except
+the Motor1 article. The papers and standard references were not re-read; their figures come from search results of
+2026-11-18.
+
+**Limits.** Vehicle class does not change stopping distance at the factory size and recommended pressure. No vehicle
+dynamics, ABS tuning, load transfer in braking or cornering, difference between air and road temperature, studs, road crown or brand differences. Vehicle
 classes are generic placeholders, not a real fleet.
 
 **Authors and acknowledgement.** {AUTHORS}, who contributed equally. The work was conducted at the University of
