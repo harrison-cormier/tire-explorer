@@ -822,7 +822,8 @@ if tabs[2].open:
                                     label_visibility="collapsed", format_func=lambda r: f"{r.capitalize()} road")
         show(temperature_chart(cfg, env, road, ss.temp), "Braking distance against air temperature for each tire type")
         st.caption("Liquid water below 0 °C assumes a salted road, so the wet chart stops at −15 °C. The 7 °C line is the common changeover guidance; "
-                   "in this model the wet-road crossover sits near it, while on dry pavement summer and all-season "
+                   "in this model summer tires fall behind winter tires on a wet road below about 8 °C and behind all-season "
+                   "tires below about 11 °C, while on dry pavement summer and all-season "
                    "compounds keep an edge to well below freezing.")
         st.markdown(f"**Braking distance from {ss.speed} km/h for the selected size, by tire type and condition**")
         show(matrix_chart(cfg, env), "Braking distance for each tire type on each road condition")
@@ -866,7 +867,7 @@ if tabs[4].open:
             margin = sel["v_hp"] - ss.speed
             rows.append(("Hydroplaning margin", f"{margin:+.0f} km/h at {ss.speed} km/h",
                          status(0 if margin > 20 else 1 if margin > 0 else 2),
-                         "Total loss of steering and braking on water or slush. Wider and worn tires lose margin first."))
+                         "Severe loss of steering and braking on water or slush. Wider and worn tires lose margin first."))
         rows.append(("Skid threshold", f"Peak grip at {sel['peak_slip']:.0f}% slip, {sel['mu']:.2f} friction",
                      status(0 if sel["mu"] > 0.5 else 1 if sel["mu"] > 0.2 else 2),
                      "Low grip with an early peak means little warning before a slide."))
@@ -878,7 +879,7 @@ if tabs[4].open:
         rows.append(("Compound in its temperature range", f"{ss.compound} at {ss.temp} °C", status(temp_level),
                      "Summer compounds harden in the cold; winter compounds go soft and wear fast in heat."))
         rows.append(("Tread depth", f"{ss.tread:.1f} mm", status(0 if ss.tread >= 4 else 1 if ss.tread >= 3 else 2),
-                     "Wet and snow grip fall away quickly below about 4 mm."))
+                     "Wet grip falls away quickly below about 4 mm; snow grip falls steadily as tread wears."))
         drift = pressure_at_temperature(ss.pressure, ss.temp)
         off_placard = 100 * abs(running_psi / veh["placard"] - 1)
         rows.append(("Running pressure", f"{running_psi:.0f} psi (placard {veh['placard']} psi). "
@@ -947,12 +948,15 @@ braking distance is integrated from the chosen speed to a stop.
   needed 5.8 m less on average ([What Car?, "Should I buy winter tyres?"](https://www.whatcar.com/news/winter-tyres/)).
 - Cold wet road: winter tires stopped 4.0 m sooner than summer tires from 80 km/h at 4 °C (What Car?, same article).
 - Wet road by temperature: all-season leads summer in the cold and the two meet between 10 and 15 °C. At +2 °C
-  all-season tires stopped almost 6.5 m shorter from 80 km/h; at +12 °C the two were comparable
-  ([Tyre Reviews, 2025 Summer and All Season Combined Tyre Test](https://www.tyrereviews.com/Article/2025-Summer-and-All-Season-Combined-Tyre-Test.htm)).
+  all-season tires stopped almost 6.5 m shorter from 80 km/h; at +12 °C the two were comparable; at
+  +17 °C summer tires stopped nearly 3 m shorter ([Tyre Reviews, 2025 Summer and All Season Combined Tyre Test](https://www.tyrereviews.com/Article/2025-Summer-and-All-Season-Combined-Tyre-Test.htm)).
 - Packed snow: summer tires take at least twice the distance of winter tires
   ([What Car?, "Snow and ice"](https://www.whatcar.com/news/snow-and-ice/n11592): 17.7 m for winter tires, more than twice that for summer).
 - Ice: winter tires stop about a third shorter than all-season tires
-  ([Tire Rack ice rink tests](https://www.tirerack.com/tires/tests/testDisplay.jsp?ttid=116): 35.1 ft against 53.6 ft from 12 mph).
+  ([Tire Rack ice rink test](https://www.tirerack.com/tires/tests/testDisplay.jsp?ttid=154): 35.1 ft against 53.6 ft from 12 mph).
+  Summer tires need more again: 47 ft against 39 ft 10 in for all-season from 10 mph
+  ([Tire Rack](https://www.tirerack.com/tires/tests/testDisplay.jsp?ttid=116)), and 6.5 m more than the 12.5 m of winter
+  tires from 12 mph (What Car?, "Snow and ice").
 - Width in winter: narrower tires have the advantage in aquaplaning, slush and on snow, wider tires on a dry road, and
   width matters less than the tire model. In 7 mm of water 225 mm tires lost contact near 70 km/h and 195 mm tires
   above 80 km/h ([ADAC winter tire width comparison](https://presse.adac.de/meldungen/adac-ev/tests/reifenbreitenvergleich-winterreifen.html)).
@@ -960,14 +964,24 @@ braking distance is integrated from the chosen speed to a stop.
   (Tyre Reviews test, as reported by [Motor1](https://www.motor1.com/news/696279/wide-vs-narrow-winter-tires-explained/)).
 - Width in summer: wider tires stop shorter on dry and wet roads, narrower tires aquaplane at a higher speed
   ([ADAC, narrow against wide tires](https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/reifen/sicherheit/reifengroesse/)).
-- Tread wear: wet braking barely changes down to 4 mm and is about 17% longer at 2 mm; snow traction falls 8.8% at
-  4 mm and 15.9% at 2 mm ([ADAC worn tire test](https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/reifen/sicherheit/abgefahrene-reifen/)).
+- Tread wear: from about 80 km/h wet braking barely changes down to 4 mm and is about 17% longer at 2 mm; on snow,
+  braking is 12.4% worse at 4 mm and the distance is 20.5% longer at 2 mm ([ADAC worn tire test](https://www.adac.de/rund-ums-fahrzeug/ausstattung-technik-zubehoer/reifen/sicherheit/abgefahrene-reifen/)).
+- Tread wear at highway speed: from 70 mph (113 km/h) on a wet road, tires at 4/32 in (3.2 mm) needed about 48% more
+  distance than new ones and tires at 2/32 in (1.6 mm) about 95% more
+  ([Tire Rack wet braking test](https://www.tirerack.com/tires/tests/testDisplay.jsp?ttid=85)). From 60 mph the
+  2/32 in tires needed 95% more on a sedan and 33% more on a light truck
+  ([Tire Rack](https://www.tirerack.com/upgrade-garage/how-much-does-tire-tread-depth-affect-wet-braking)).
+
+The model does not match every figure. [SOURCES.md]({REPO_URL}/blob/main/SOURCES.md) sets the main ones beside the model's own
+results. In particular, on a wet road the model has wider tires ahead at 80 km/h but behind from about 100 km/h or with worn
+tread, and the size of the width effect on stopping in standing water has no published test behind it.
 
 **Key papers and references**
 - Hydroplaning: Horne, W. B., and Dreher, R. C. (1963). *Phenomena of Pneumatic Tire Hydroplaning*.
   [NASA Technical Note D-2056](https://ntrs.nasa.gov/citations/19640000612). The model uses its relation between
   onset speed and pressure (speed in km/h = 6.35 x square root of pressure in kPa), scaled for tread depth against
-  water depth and for footprint shape (wider and shorter footprints ride up sooner).
+  water depth and for width against the vehicle's factory width (wider tires ride up sooner). Standing water is 7 mm
+  deep, as in ADAC's test.
 - Wheel slip: Burckhardt, M. (1993). *Fahrwerktechnik: Radschlupf-Regelsysteme*. Vogel Verlag. The grip against slip
   curve uses the Burckhardt model form for dry, wet, snow and ice, scaled to the peak friction from the grip model.
   The ice curve is given a mild fall-off after its peak.

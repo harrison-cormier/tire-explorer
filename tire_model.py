@@ -42,7 +42,7 @@ SURFACE_KEY = {
     "Dry": "dry", "Cold dry": "dry", "Wet": "wet", "Cold wet": "wet",
     "Standing water": "flood", "Slush": "slush", "Packed snow": "snow", "Ice": "ice",
 }
-WATER_DEPTH_MM = {"wet": 1.0, "flood": 6.0, "slush": 8.0}
+WATER_DEPTH_MM = {"wet": 1.0, "flood": 7.0, "slush": 8.0}
 
 # Effective braking friction by compound and temperature, reference size, new tread.
 T_ROAD = [-30, -20, -10, 0, 7, 15, 25, 35]
@@ -56,7 +56,7 @@ MU = {
         "Winter": [0.86, 0.87, 0.87, 0.86, 0.85, 0.83, 0.79, 0.74],
     }),
     "wet": (T_ROAD, {
-        "Summer": [0.35, 0.42, 0.50, 0.60, 0.70, 0.80, 0.85, 0.85],
+        "Summer": [0.35, 0.41, 0.48, 0.56, 0.66, 0.81, 0.87, 0.87],
         "All-season": [0.50, 0.56, 0.62, 0.68, 0.72, 0.76, 0.78, 0.77],
         "All-weather (3PMSF)": [0.54, 0.59, 0.64, 0.69, 0.72, 0.74, 0.74, 0.72],
         "Winter": [0.60, 0.63, 0.66, 0.68, 0.68, 0.67, 0.64, 0.60],
@@ -68,7 +68,7 @@ MU = {
         "Winter": [0.40, 0.42, 0.42, 0.40, 0.34, 0.30],
     }),
     "ice": (T_ICE, {
-        "Summer": [0.120, 0.100, 0.085, 0.070, 0.055, 0.050],
+        "Summer": [0.142, 0.125, 0.100, 0.083, 0.058, 0.050],
         "All-season": [0.170, 0.150, 0.120, 0.100, 0.070, 0.060],
         "All-weather (3PMSF)": [0.220, 0.190, 0.150, 0.120, 0.085, 0.070],
         "Winter": [0.300, 0.260, 0.200, 0.160, 0.110, 0.090],
@@ -77,9 +77,10 @@ MU = {
 MU_SLUSH = {"Summer": 0.25, "All-season": 0.34, "All-weather (3PMSF)": 0.40, "Winter": 0.45}
 
 # Size sensitivities: friction scales with (value / reference) ** exponent.
-WIDTH_EXP = {"dry": 0.10, "wet": 0.05, "flood": 0.05, "slush": -0.15, "snow": -0.03, "ice": 0.0}
+WIDTH_EXP = {"dry": 0.10, "wet": 0.10, "flood": 0.10, "slush": -0.15, "snow": -0.03, "ice": 0.0}
 SIDEWALL_EXP = {"dry": -0.04, "wet": -0.02, "flood": -0.02, "slush": 0.0, "snow": 0.0, "ice": 0.0}
 DIAMETER_EXP = {"dry": 0.0, "wet": 0.0, "flood": 0.0, "slush": 0.10, "snow": 0.10, "ice": 0.0}
+ONSET_WIDTH_EXP = {"wet": -0.35, "flood": -1.0, "slush": -1.0}
 
 # Burckhardt friction-slip curve shape parameters (c1, c2, c3).
 BURCKHARDT = {
@@ -130,26 +131,30 @@ def tread_factor(surface, tread_mm):
     if surface == "dry":
         return 1 + 0.005 * (worn + below_4)
     if surface in ("wet", "flood"):
-        return 1 - 0.005 * worn - 0.02 * below_4
+        return 1 - 0.05 * below_4
     if surface in ("snow", "slush"):
-        return 1 - 0.02 * worn - 0.06 * below_4
+        return 1 - 0.03 * worn - 0.035 * below_4
     return 1 - 0.01 * (worn + below_4)
 
 
-def hydroplaning_speed(surface, geo, tread_mm, pressure_psi):
-    """Speed (km/h) at which the tire rides up on the water film, or None on surfaces with no film."""
+def hydroplaning_speed(surface, geo, ref, tread_mm, pressure_psi):
+    """
+    Speed (km/h) at which the tire rides up on the water film, or None on surfaces with no film.
+    Width counts against the vehicle's factory width, because the factory size is chosen for the
+    vehicle's weight: a wide tire on a light car floats sooner than the same tire on a heavy truck.
+    """
     if surface not in WATER_DEPTH_MM:
         return None
     horne = 6.35 * math.sqrt(pressure_psi * PSI_TO_KPA)
-    drainage = 0.60 + 0.215 * math.log(1 + 2 * tread_mm / WATER_DEPTH_MM[surface])
-    shape = (geo["width"] / 215) ** -0.35 * (geo["diameter"] / 680) ** 0.15
+    drainage = 0.57 + 0.225 * math.log(1 + 2 * tread_mm / WATER_DEPTH_MM[surface])
+    shape = (geo["width"] / ref["width"]) ** ONSET_WIDTH_EXP[surface] * (geo["diameter"] / ref["diameter"]) ** 0.15
     return horne * drainage * shape
 
 
 def film_factor(speed_kmh, v_hp):
     if v_hp is None:
         return 1.0
-    return 1 - 0.85 * min(speed_kmh / v_hp, 1.0) ** 4
+    return 1 - 0.70 * min(speed_kmh / v_hp, 1.0) ** 6
 
 
 def braking_profile(speed_kmh, mu, v_hp, steps=160):
@@ -201,7 +206,7 @@ def evaluate(cfg, env):
     mu = (base_mu(cfg["compound"], surface, env["temp"]) * size_factor
           * tread_factor(surface, cfg["tread"]) * pressure_factor)
 
-    v_hp = hydroplaning_speed(surface, geo, cfg["tread"], cfg["pressure"])
+    v_hp = hydroplaning_speed(surface, geo, ref, cfg["tread"], cfg["pressure"])
     profile = braking_profile(env["speed"], mu, v_hp)
     slip, slip_mu, peak_slip = slip_curve(surface, mu)
 

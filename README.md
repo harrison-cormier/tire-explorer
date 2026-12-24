@@ -47,7 +47,7 @@ Sign in at share.streamlit.io with this GitHub account, choose this repository, 
 
 ## Sources
 
-[SOURCES.md](SOURCES.md) lists the published tire tests the model was tuned against, the papers and standard references for hydroplaning, wheel slip, manual lifting and CO2, and the parts of the model that are judgement values with no published support. Only sources whose figures could be confirmed are cited, in the file and in the app. The figures were read from search results on 2026-11-18, because the pages could not be opened directly from the build environment.
+[SOURCES.md](SOURCES.md) lists the published tire tests the model was tuned against, the papers and standard references for hydroplaning, wheel slip, manual lifting and CO2, and the parts of the model that are judgement values with no published support. Only sources whose figures could be confirmed are cited, in the file and in the app. The tire test pages, except the Motor1 article, were last read on 2026-12-24, and SOURCES.md sets the main test figures beside the model's own results.
 
 ## Authors
 
