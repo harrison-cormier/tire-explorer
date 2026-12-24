@@ -1,6 +1,6 @@
 # Sources
 
-This file lists the published tests and references the model rests on, what the model takes from each, and the parts of the model that have no published support. The "Model and sources" tab of the app carries the same list.
+This file lists the published tests and references the model rests on, what the model takes from each, and the parts of the model that have no published support. The "Model and sources" tab of the app carries a shorter version of the same list.
 
 The model is a screening tool. It was tuned by hand so that its outputs land near the published results below. It was not fitted to raw data, and nothing here is a measurement of a specific tire made by this project.
 
@@ -82,6 +82,7 @@ These are judgement values. They set the direction of an effect and a plausible 
 
 - Vehicle classes, masses, placard pressures and fuel baselines in `VEHICLES` are generic placeholders, not a real fleet.
 - The friction tables as a whole. Their overall level and the ratios between tire types are set by the tests above; the shape between test points is interpolation.
+- All-weather tires. No test of them is listed above, so their friction values on every surface are placed between the all-season and winter tires by judgement. So are the all-season values on packed snow.
 - Ice friction rising as the ice gets colder. This is the usual expectation for tires on ice, but no source for it was confirmed.
 - Slush friction values, and the size of the hydroplaning effect on braking distance in standing water and slush. The film formula is shared with the wet road, so the wet road tests shape it, but no slush or standing water braking distance was found to check it.
 - The 30% of wet grip the model keeps once a tire is riding on the water.
@@ -89,10 +90,24 @@ These are judgement values. They set the direction of an effect and a plausible 
 - On a wet road, how much width lowers the hydroplaning onset. The stronger width effect in standing water is tied to the ADAC width test; the same strength is assumed for slush.
 - Hydroplaning onset counts width against the vehicle's factory width, assuming the factory size suits the vehicle's weight.
 - The exponents for width, sidewall height and diameter (only their direction is tied to the width tests above).
-- The exact Burckhardt parameter values used are the set commonly quoted for this model; the ice curve is given a mild fall-off after its peak. The values were not checked against the book.
+- The exact Burckhardt parameter values used are the set commonly quoted for this model; the ice curve is given a mild fall-off after its peak. The values were not checked against the book. Slush reuses the packed snow curve and standing water reuses the wet curve. On ice the values chosen, including the fall-off (c3 = 0.01), set the "grip lost if wheels lock" figure of about 20% and the slip at which grip peaks.
+- Tread depth on a dry road (grip rises 0.5% per mm of wear) and on ice (grip falls 1% per mm). New tread is 8 mm.
+- The rest of the hydroplaning formula: how onset speed falls with tread depth (0.57 + 0.225 times the natural log of 1 + twice the tread depth over the water depth) and rises with diameter (exponent 0.15).
+- The loss of grip when the pressure is off the recommended value: half the square of the relative difference, so 20% off costs 2%.
+- Cornering: 95% of braking grip is taken as available sideways, on a level curve of 60 m radius.
+- The footprint drawn and quoted in mm: contact width is 78% of the tire width, and the share of rubber in the footprint is 0.72 for summer, 0.68 for all-season, 0.65 for all-weather and 0.62 for winter tires.
+- The steepest hill start: the share of weight on the driven wheels of each vehicle class, and a centre of gravity height of 0.22 of the wheelbase.
+- Everyday comparisons: a 1.5 s driver reaction time, a car length of 4.5 m, and 25,000 km a year for the fuel and CO2 figures.
 - The 7 °C changeover line on the temperature chart is common industry guidance, shown for reference.
-- Price, wear, fuel use, wheel weight, ride harshness, pothole damage and steering response indices are simple scaling rules. The fuel estimate assumes rolling resistance accounts for a quarter of fuel burned.
-- The status bands in the "Health and safety" tab are screening thresholds for discussion, not compliance limits.
+- Price, wear, fuel use, wheel weight, ride harshness, pothole damage and steering response indices are simple scaling rules. Price and wheel weight depend on size; pothole damage on sidewall height; ride harshness on sidewall height and pressure; fuel use and steering response on size, pressure and tire type; and wear on tire type only, rising above 7 °C for winter and all-weather tires. The fuel estimate assumes rolling resistance accounts for a quarter of fuel burned.
+- The status bands in the "Health and safety" tab are screening thresholds for discussion, not compliance limits. So are the steps behind the dot ratings and the wording that calls two stopping distances "about the same" (within 0.5 m).
+
+## Limits a reader should know
+
+- Vehicle class does not change stopping distance at the factory size and recommended pressure: friction does not depend on the vehicle's mass in this model. Mass affects the footprint, and class affects hill start and fuel.
+- Load transfer is left out of braking and cornering. The hill start figure does include it.
+- Air temperature stands in for road temperature.
+- In standing water and slush, close to the speed at which the tire rides up, stopping distance is very sensitive to tread, width and pressure. The direction is right, but no published test was found for the size.
 
 ## Software
 
