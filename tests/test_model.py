@@ -2,7 +2,7 @@
 Calibration and sanity checks for tire_model. Each test names the published result or modelling
 assumption it protects. SOURCES.md says which are supported by a published test and which are judgement values.
 
-Copyright 2026 Harrison Cormier, Ashley Pacek and Varvara Blinova.
+Copyright 2026 Varvara Blinova, Harrison Cormier and Ashley Pacek.
 """
 
 import math

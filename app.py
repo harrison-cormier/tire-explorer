@@ -4,7 +4,7 @@ Fleet Tire Optimization Strategy capstone - interactive poster display.
 
 Run with:  streamlit run app.py
 
-Copyright 2026 Harrison Cormier, Ashley Pacek and Varvara Blinova.
+Copyright 2026 Varvara Blinova, Harrison Cormier and Ashley Pacek.
 Licensed under the Apache License 2.0 (see LICENSE and NOTICE). Sources are listed in SOURCES.md.
 """
 
@@ -26,7 +26,7 @@ LIFT_LIMIT_KG = 23
 CAR_LENGTH_M = 4.5
 DEMO_SECONDS = 14
 REPO_URL = "https://github.com/harrison-cormier/tire-explorer"
-AUTHORS = "Harrison Cormier, Ashley Pacek and Varvara Blinova"
+AUTHORS = "Varvara Blinova, Harrison Cormier and Ashley Pacek"
 COPYRIGHT = f"© 2026 {AUTHORS}"
 SCREEN_SCALING = """
 @media (max-width: 1399px) {html {zoom: 0.86;}}

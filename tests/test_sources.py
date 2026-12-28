@@ -1,7 +1,7 @@
 """
 Checks that the judgement values quoted in SOURCES.md are the ones the model and the page use.
 
-Copyright 2026 Harrison Cormier, Ashley Pacek and Varvara Blinova.
+Copyright 2026 Varvara Blinova, Harrison Cormier and Ashley Pacek.
 """
 
 import re

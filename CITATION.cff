@@ -8,14 +8,14 @@ abstract: >-
   Optimization Strategy capstone project at the University of Waterloo.
 type: software
 authors:
+  - family-names: Blinova
+    given-names: Varvara
+    affiliation: University of Waterloo
   - family-names: Cormier
     given-names: Harrison
     affiliation: University of Waterloo
   - family-names: Pacek
     given-names: Ashley
-    affiliation: University of Waterloo
-  - family-names: Blinova
-    given-names: Varvara
     affiliation: University of Waterloo
 repository-code: "https://github.com/harrison-cormier/tire-explorer"
 license: Apache-2.0
