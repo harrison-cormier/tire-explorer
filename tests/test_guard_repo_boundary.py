@@ -1,7 +1,7 @@
 """scripts/guard_repo_boundary.py asks the owner before a session changes
 anything outside its own repository, and stays silent for everything else.
 
-Copyright 2026 Harrison Cormier, Ashley Pacek and Varvara Blinova.
+Copyright 2026 Varvara Blinova, Harrison Cormier and Ashley Pacek.
 """
 import json
 import os

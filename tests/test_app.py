@@ -5,7 +5,7 @@ open tab, so each tab is opened in turn, the closed tabs must stay empty, and th
 inside a tab must survive switching away and back. The View and Season controls must work in
 both views and in demo mode.
 
-Copyright 2026 Harrison Cormier, Ashley Pacek and Varvara Blinova.
+Copyright 2026 Varvara Blinova, Harrison Cormier and Ashley Pacek.
 """
 
 import re
@@ -17,7 +17,7 @@ from streamlit.testing.v1 import AppTest
 import tire_model as tm
 
 APP = str(Path(__file__).resolve().parents[1] / "app.py")
-COPYRIGHT = "© 2026 Harrison Cormier, Ashley Pacek and Varvara Blinova"
+COPYRIGHT = "© 2026 Varvara Blinova, Harrison Cormier and Ashley Pacek"
 
 
 def copyright_places(app):

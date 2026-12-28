@@ -133,4 +133,4 @@ Earlier versions of the model notes named these. They are no longer cited anywhe
 
 ---
 
-Copyright 2026 Harrison Cormier, Ashley Pacek and Varvara Blinova. Licensed under the Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).
+Copyright 2026 Varvara Blinova, Harrison Cormier and Ashley Pacek. Licensed under the Apache License 2.0; see [LICENSE](LICENSE) and [NOTICE](NOTICE).

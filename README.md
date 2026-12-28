@@ -51,7 +51,7 @@ Sign in at share.streamlit.io with this GitHub account, choose this repository, 
 
 ## Authors
 
-Harrison Cormier, Ashley Pacek and Varvara Blinova. The three authors contributed equally.
+Varvara Blinova, Harrison Cormier and Ashley Pacek. The three authors contributed equally.
 
 ## Acknowledgements
 
@@ -61,13 +61,13 @@ Parts of the code and documentation were written with AI coding assistance (Clau
 
 ## How to cite
 
-> Cormier, H., Pacek, A., and Blinova, V. (2026). *Tire fitment explorer* [Software]. University of Waterloo. https://github.com/harrison-cormier/tire-explorer
+> Blinova, V., Cormier, H., and Pacek, A. (2026). *Tire fitment explorer* [Software]. University of Waterloo. https://github.com/harrison-cormier/tire-explorer
 
 GitHub's "Cite this repository" button reads the same details from `CITATION.cff`.
 
 ## Licence
 
-Copyright 2026 Harrison Cormier, Ashley Pacek and Varvara Blinova, held equally.
+Copyright 2026 Varvara Blinova, Harrison Cormier and Ashley Pacek, held equally.
 
 Code and documentation are released under the [Apache License 2.0](LICENSE). Copyright and third-party notices are in [NOTICE](NOTICE). You may use, change and share the work, including commercially, as long as you keep the licence and notices and say what you changed.
 
